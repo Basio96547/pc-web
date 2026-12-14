@@ -398,6 +398,7 @@ class MainActivity : Activity() {
 
     /* ---- downloads: normal links go to Android's download manager (with the site's cookies), blob:/data: through pc.js ---- */
     private fun download(url: String, ua: String?, disposition: String?, mime: String?) {
+        logError("DOWNLOAD ${url.take(60)} $mime")
         if (url.startsWith("blob:") || url.startsWith("data:")) {
             val name = URLUtil.guessFileName(url, disposition, mime)
             web.evaluateJavascript("window.__pcSave&&__pcSave(${org.json.JSONObject.quote(url)},${org.json.JSONObject.quote(name)})", null)

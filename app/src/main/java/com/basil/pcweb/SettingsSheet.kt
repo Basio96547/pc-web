@@ -22,6 +22,11 @@ class SettingsSheet(private val a: MainActivity) {
             a.web.url?.let { Bridge(a).copy(it) }; dialog.dismiss()
         })
 
+        col.addView(action("التنزيلات") {
+            try { a.startActivity(android.content.Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            catch (e: Exception) { Bridge(a).toast("تعذّر فتح التنزيلات") }
+            dialog.dismiss()
+        })
         col.addView(action("فتح الصفحة في كروم") {
             val u = a.web.url
             if (u != null) {
