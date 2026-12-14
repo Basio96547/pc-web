@@ -26,6 +26,10 @@ class Desktop(private val a: MainActivity) {
     private var mobileUa: String? = null
     private var mobileMeta: UserAgentMetadata? = null
 
+    /** true while a Cloudflare check is on screen: same identity (its clearance cookie is tied to it), but no page scripts. */
+    @Volatile var safe = false
+    var challengeRounds = 0
+
     data class Viewport(val width: Int, val scale: Double, val percent: Int)
 
     /** Page width for [w] at the current orientation and element size. */
@@ -41,7 +45,7 @@ class Desktop(private val a: MainActivity) {
 
     private fun config(w: WebView): String {
         val vp = viewport(w)
-        return JSONObject().put("desk", a.prefs.desktop).put("pc", a.prefs.pcEmulation).put("plat", if (a.prefs.windowsId) "Win32" else "Linux x86_64")
+        return JSONObject().put("desk", a.prefs.desktop && !safe).put("pc", a.prefs.pcEmulation).put("plat", if (a.prefs.windowsId) "Win32" else "Linux x86_64")
             .put("w", vp.width).put("s", vp.scale).toString()
     }
 
@@ -87,7 +91,7 @@ class Desktop(private val a: MainActivity) {
             scripts[w] = WebViewCompat.addDocumentStartJavaScript(w, "window.__PCCFG=$cfg;\n$js", setOf("*"))
         }
         val vp = viewport(w)
-        if (a.prefs.desktop) w.evaluateJavascript("window.__pcSet&&__pcSet({w:${vp.width},s:${vp.scale}})", null)
+        if (a.prefs.desktop && !safe) w.evaluateJavascript("window.__pcSet&&__pcSet({w:${vp.width},s:${vp.scale}})", null)
     }
 
     /** Old WebView without document-start scripts: injected as early as the page lets us. */

@@ -193,7 +193,25 @@ class MainActivity : Activity() {
             if (view === web && !address.hasFocus()) address.setText(url)
         }
 
+        /** Cloudflare answers its check page with "cf-mitigated: challenge": reload it without our page scripts. */
+        override fun onReceivedHttpError(view: WebView, req: WebResourceRequest, resp: android.webkit.WebResourceResponse) {
+            if (!req.isForMainFrame || view !== web) return
+            val h = resp.responseHeaders?.entries?.firstOrNull { it.key.equals("cf-mitigated", true) }?.value
+            if (h?.contains("challenge", true) == true && !desktop.safe) {
+                desktop.safe = true
+                runOnUiThread { desktop.installScript(view); view.reload() }
+            }
+        }
+
         override fun onPageFinished(view: WebView, url: String) {
+            if (view === web && desktop.safe) {
+                view.evaluateJavascript("!!window._cf_chl_opt") { stillChallenge ->
+                    // passed: back to desktop emulation (at most twice, so a stubborn check never loops forever)
+                    if (stillChallenge == "false" && desktop.safe && ++desktop.challengeRounds <= 2) {
+                        desktop.safe = false; desktop.installScript(view); view.reload()
+                    }
+                }
+            }
             desktop.injectLate(view)
             if (view === web) {
                 if (!address.hasFocus()) address.setText(url)
