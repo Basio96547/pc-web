@@ -122,14 +122,42 @@ class MainActivity : Activity() {
         web = WebView(this)
         column.addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         root.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        // full screen: the bar is hidden, this small button opens the menu
+        // full screen: the bar is hidden and this small button opens the menu. Drag it anywhere (position is saved);
+        // by default it sits at the left edge, half way down, where pages have nothing.
         floatingMenu = TextView(this).apply {
-            text = "⋮"; textSize = 20f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); alpha = 0.55f
-            background = android.graphics.drawable.GradientDrawable().apply { setColor(0xCC1F1E1D.toInt()); cornerRadius = dp(18).toFloat() }
-            setOnClickListener { SettingsSheet(this@MainActivity).show() }
+            text = "⋮"; textSize = 16f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); alpha = 0.5f
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(0xCC1F1E1D.toInt()); cornerRadius = dp(14).toFloat() }
             visibility = View.GONE
+            var downX = 0f; var downY = 0f; var startL = 0; var startT = 0; var moved = false
+            setOnTouchListener { v, e ->
+                val lp = v.layoutParams as FrameLayout.LayoutParams
+                when (e.actionMasked) {
+                    android.view.MotionEvent.ACTION_DOWN -> { downX = e.rawX; downY = e.rawY; startL = lp.leftMargin; startT = lp.topMargin; moved = false; v.alpha = 0.9f }
+                    android.view.MotionEvent.ACTION_MOVE -> {
+                        if (Math.abs(e.rawX - downX) > dp(8) || Math.abs(e.rawY - downY) > dp(8)) moved = true
+                        if (moved) {
+                            lp.leftMargin = (startL + e.rawX - downX).toInt().coerceIn(0, root.width - v.width)
+                            lp.topMargin = (startT + e.rawY - downY).toInt().coerceIn(0, root.height - v.height)
+                            v.layoutParams = lp
+                        }
+                    }
+                    android.view.MotionEvent.ACTION_UP -> {
+                        v.alpha = 0.5f
+                        if (moved) prefs.sp.edit().putFloat("fmx", lp.leftMargin.toFloat() / root.width).putFloat("fmy", lp.topMargin.toFloat() / root.height).apply()
+                        else SettingsSheet(this@MainActivity).show()
+                    }
+                    android.view.MotionEvent.ACTION_CANCEL -> v.alpha = 0.5f
+                }
+                true
+            }
         }
-        root.addView(floatingMenu, FrameLayout.LayoutParams(dp(36), dp(36), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(6), dp(6), 0) })
+        root.addView(floatingMenu, FrameLayout.LayoutParams(dp(28), dp(40), Gravity.TOP or Gravity.START))
+        root.addOnLayoutChangeListener { _, _, _, r, bt, _, _, _, _ ->
+            val lp = floatingMenu.layoutParams as FrameLayout.LayoutParams
+            val x = (prefs.sp.getFloat("fmx", 0f) * r).toInt()
+            val y = (prefs.sp.getFloat("fmy", 0.4f) * bt).toInt()
+            if (lp.leftMargin != x || lp.topMargin != y) { lp.leftMargin = x; lp.topMargin = y; floatingMenu.layoutParams = lp }
+        }
         setContentView(root)
 
         // edge to edge (forced from Android 15): keep the bar below the status bar and the page above the keyboard
