@@ -41,7 +41,7 @@ class Desktop(private val a: MainActivity) {
 
     private fun config(w: WebView): String {
         val vp = viewport(w)
-        return JSONObject().put("desk", a.prefs.desktop).put("pc", a.prefs.pcEmulation)
+        return JSONObject().put("desk", a.prefs.desktop).put("pc", a.prefs.pcEmulation).put("plat", if (a.prefs.windowsId) "Win32" else "Linux x86_64")
             .put("w", vp.width).put("s", vp.scale).toString()
     }
 
@@ -57,6 +57,7 @@ class Desktop(private val a: MainActivity) {
         val desk = a.prefs.desktop
         val mobile = mobileUa!!
         val ua = if (desk) desktopUa(mobile) else mobile
+        val platform = if (a.prefs.windowsId) "Windows" else "Linux"
         if (s.userAgentString != ua) {
             s.userAgentString = ua
             // Sec-CH-UA-Mobile / Sec-CH-UA-Platform and navigator.userAgentData must agree with the string
@@ -64,8 +65,8 @@ class Desktop(private val a: MainActivity) {
             if (meta != null && WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) {
                 try {
                     WebSettingsCompat.setUserAgentMetadata(s, if (!desk) meta else
-                        UserAgentMetadata.Builder(meta).setMobile(false).setPlatform("Windows")
-                            .setPlatformVersion("15.0.0").setModel("").build())
+                        UserAgentMetadata.Builder(meta).setMobile(false).setPlatform(platform)
+                            .setPlatformVersion(if (a.prefs.windowsId) "15.0.0" else "").setModel("").build())
                 } catch (e: Exception) { }
             }
         }
@@ -99,7 +100,9 @@ class Desktop(private val a: MainActivity) {
 
     private fun desktopUa(mobile: String): String {
         val major = Regex("Chrome/(\\d+)").find(mobile)?.groupValues?.get(1) ?: "131"
-        // the reduced user agent desktop Chrome sends today
-        return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$major.0.0.0 Safari/537.36"
+        // the reduced user agent desktop Chrome sends today; Linux is what Chrome for Android sends in "desktop site" mode
+        // (Cloudflare accepts it far more often than Windows from a phone's network and graphics stack)
+        val os = if (a.prefs.windowsId) "Windows NT 10.0; Win64; x64" else "X11; Linux x86_64"
+        return "Mozilla/5.0 ($os) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$major.0.0.0 Safari/537.36"
     }
 }

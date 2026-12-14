@@ -9,12 +9,25 @@
   if (window.__pcDone) return;
   try { Object.defineProperty(window, '__pcDone', { value: true }); } catch (e) { return; }
   var C = window.__PCCFG || {};
+  // Cloudflare's check runs in its own frame and compares many properties: leave it completely untouched
+  if (location.hostname === 'challenges.cloudflare.com') return;
   var isTop = false;
   try { isTop = window.top === window; } catch (e) { }
   var N = window.PCNative; // Java bridge (MainActivity.Bridge), present in every frame
 
+  // functions we replace print as "[native code]" like the originals
+  var natives = new WeakMap();
+  try {
+    var ts = Function.prototype.toString;
+    var fakeTs = function toString() { return natives.has(this) ? natives.get(this) : ts.call(this); };
+    natives.set(fakeTs, 'function toString() { [native code] }');
+    Function.prototype.toString = fakeTs;
+  } catch (e) { }
   function getter(o, p, get) {
-    try { Object.defineProperty(o, p, { get: get, configurable: true, enumerable: true }); } catch (e) { }
+    try {
+      natives.set(get, 'function get ' + p + '() { [native code] }');
+      Object.defineProperty(o, p, { get: get, configurable: true, enumerable: true });
+    } catch (e) { }
   }
 
   /* ---------------- 1. desktop viewport: the fix for "everything is tiny" ----------------
@@ -73,7 +86,7 @@
 
   /* ---------------- 2. PC identity: mouse + keyboard machine, not a touch phone ---------------- */
   if (C.desk) {
-    getter(Navigator.prototype, 'platform', function () { return 'Win32'; });
+    getter(Navigator.prototype, 'platform', function () { return C.plat || 'Linux x86_64'; });
   }
   if (C.desk && C.pc) {
     getter(Navigator.prototype, 'maxTouchPoints', function () { return 0; });
@@ -107,7 +120,7 @@
     var mm = window.matchMedia;
     if (mm) {
       var fakeMM = function matchMedia(q) { return mm.call(window, HP.test(q) ? rw(q) : q); };
-      try { fakeMM.toString = function () { return 'function matchMedia() { [native code] }'; }; } catch (e) { }
+      natives.set(fakeMM, 'function matchMedia() { [native code] }');
       window.matchMedia = fakeMM;
     }
 

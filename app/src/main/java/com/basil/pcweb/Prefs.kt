@@ -17,6 +17,11 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("pc", true)
         set(v) = sp.edit().putBoolean("pc", v).apply()
 
+    /** false (default): Linux desktop identity like Chrome for Android's "desktop site"; true: Windows. */
+    var windowsId: Boolean
+        get() = sp.getBoolean("win", false)
+        set(v) = sp.edit().putBoolean("win", v).apply()
+
     /**
      * Element size in percent of the phone's normal size, per orientation. The page width is screen width / this,
      * so 50% on a 384dp-wide phone gives a 768px desktop page (the smallest width where Claude shows its desktop layout).

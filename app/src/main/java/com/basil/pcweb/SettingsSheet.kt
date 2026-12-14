@@ -26,6 +26,8 @@ class SettingsSheet(private val a: MainActivity) {
         col.addView(switch("وضع سطح المكتب", "الموقع يرى كروم على ويندوز بعرض شاشة كمبيوتر", p.desktop) { p.desktop = it; needsReload = true })
         col.addView(switch("محاكاة الماوس الكاملة", "قوائم التمرير (hover) وواجهة الماوس بدل واجهة اللمس", p.pcEmulation) { p.pcEmulation = it; needsReload = true })
 
+        col.addView(switch("هوية ويندوز", "مطفأ = لينكس مثل «نسخة الكمبيوتر» في كروم (أنسب عند تحقق Cloudflare)", p.windowsId) { p.windowsId = it; needsReload = true })
+
         col.addView(header("حجم العناصر"))
         col.addView(note("عرض الصفحة = عرض الشاشة ÷ الحجم. حجم أكبر = عناصر أكبر وصفحة أضيق. Claude يحتاج عرض 768 على الأقل ليُظهر الشريط الجانبي."))
         col.addView(choice("الوضع العمودي", Prefs.SCALES.map { scaleLabel(it, false) }, Prefs.SCALES.indexOf(p.scalePortrait)) {
