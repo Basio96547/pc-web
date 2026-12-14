@@ -37,6 +37,7 @@ class SettingsSheet(private val a: MainActivity) {
         col.addView(switch("وضع سطح المكتب", "الموقع يرى كروم على ويندوز بعرض شاشة كمبيوتر", p.desktop) { p.desktop = it; needsReload = true })
         col.addView(switch("محاكاة الماوس الكاملة", "قوائم التمرير (hover) وواجهة الماوس بدل واجهة اللمس", p.pcEmulation) { p.pcEmulation = it; needsReload = true })
 
+        col.addView(switch("User-Agent كمبيوتر", "مطفأ (الأفضل): الاتصال بهوية الجوال والشكل المكتبي من عرض الصفحة. التشغيل قد يعيد تحقق Cloudflare", p.desktopUa) { p.desktopUa = it; needsReload = true })
         col.addView(switch("هوية ويندوز", "مطفأ = لينكس مثل «نسخة الكمبيوتر» في كروم (أنسب عند تحقق Cloudflare)", p.windowsId) { p.windowsId = it; needsReload = true })
 
         col.addView(header("حجم العناصر"))

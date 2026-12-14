@@ -45,7 +45,7 @@ class Desktop(private val a: MainActivity) {
 
     private fun config(w: WebView): String {
         val vp = viewport(w)
-        return JSONObject().put("desk", a.prefs.desktop && !safe).put("pc", a.prefs.pcEmulation).put("plat", if (a.prefs.windowsId) "Win32" else "Linux x86_64")
+        return JSONObject().put("desk", a.prefs.desktop && !safe).put("pc", a.prefs.pcEmulation).put("plat", if (!a.prefs.desktopUa) "" else if (a.prefs.windowsId) "Win32" else "Linux x86_64")
             .put("w", vp.width).put("s", vp.scale).toString()
     }
 
@@ -60,7 +60,8 @@ class Desktop(private val a: MainActivity) {
         }
         val desk = a.prefs.desktop
         val mobile = mobileUa!!
-        val ua = if (desk) desktopUa(mobile) else mobile
+        val spoof = desk && a.prefs.desktopUa
+        val ua = if (spoof) desktopUa(mobile) else mobile
         val platform = if (a.prefs.windowsId) "Windows" else "Linux"
         if (s.userAgentString != ua) {
             s.userAgentString = ua
@@ -73,7 +74,7 @@ class Desktop(private val a: MainActivity) {
                     fun brand(n: String, v: String) = UserAgentMetadata.BrandVersion.Builder().setBrand(n).setMajorVersion(v).setFullVersion("$v.0.0.0").build()
                     val brands = listOf(brand("Not.A/Brand", "99"), brand("Chromium", major), brand("Google Chrome", major))
                     val b = UserAgentMetadata.Builder(meta).setBrandVersionList(brands).setFullVersion("$major.0.0.0")
-                    WebSettingsCompat.setUserAgentMetadata(s, if (!desk) b.build() else
+                    WebSettingsCompat.setUserAgentMetadata(s, if (!spoof) b.build() else
                         b.setMobile(false).setPlatform(platform).setPlatformVersion(if (a.prefs.windowsId) "15.0.0" else "").setModel("").build())
                 } catch (e: Exception) { }
             }

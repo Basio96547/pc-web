@@ -87,8 +87,8 @@
   }
 
   /* ---------------- 2. PC identity: mouse + keyboard machine, not a touch phone ---------------- */
-  if (C.desk) {
-    getter(Navigator.prototype, 'platform', function () { return C.plat || 'Linux x86_64'; });
+  if (C.desk && C.plat) { // only together with a desktop User-Agent: platform must agree with it
+    getter(Navigator.prototype, 'platform', function () { return C.plat; });
   }
   if (C.desk && C.pc) {
     getter(Navigator.prototype, 'maxTouchPoints', function () { return 0; });

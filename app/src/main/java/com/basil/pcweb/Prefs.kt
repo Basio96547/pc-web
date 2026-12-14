@@ -17,6 +17,11 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("pc", true)
         set(v) = sp.edit().putBoolean("pc", v).apply()
 
+    /** Also send a desktop User-Agent. Off by default: Cloudflare accepts the phone's own identity but loops on a changed one. */
+    var desktopUa: Boolean
+        get() = sp.getBoolean("dua", false)
+        set(v) = sp.edit().putBoolean("dua", v).apply()
+
     /** false (default): Linux desktop identity like Chrome for Android's "desktop site"; true: Windows. */
     var windowsId: Boolean
         get() = sp.getBoolean("win", false)
