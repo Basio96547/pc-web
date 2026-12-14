@@ -166,6 +166,7 @@ class MainActivity : Activity() {
             layoutAlgorithm = WebSettings.LayoutAlgorithm.NORMAL
         }
         // pages must not learn that this is an embedded WebView (Google sign-in refuses those)
+        @Suppress("DEPRECATION")
         if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST))
             WebSettingsCompat.setRequestedWithHeaderOriginAllowList(w.settings, emptySet())
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING))
@@ -381,7 +382,7 @@ class MainActivity : Activity() {
     @Deprecated("plain Activity API")
     override fun onBackPressed() {
         when {
-            customView != null -> (web.webChromeClient as? WebChromeClient)?.onHideCustomView()
+            customView != null -> web.webChromeClient?.onHideCustomView()
             address.hasFocus() -> { address.clearFocus(); web.requestFocus() }
             web.canGoBack() -> web.goBack()
             else -> moveTaskToBack(true)

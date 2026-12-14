@@ -5,7 +5,7 @@ on:
   pull_request:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write # the release step uploads the APK
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,3 +23,12 @@ jobs:
         with:
           name: pc-web-apk
           path: pc-web-${{ github.run_number }}.apk
+      # direct download for the phone: release "latest" always holds the newest APK from main
+      - name: Publish release "latest"
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp pc-web-${{ github.run_number }}.apk pc-web.apk
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "PC Web" --notes "أحدث نسخة من main" --latest
+          gh release upload latest pc-web.apk --clobber
+          gh release edit latest --notes "أحدث نسخة: البناء ${{ github.run_number }} ($(git rev-parse --short HEAD))"
