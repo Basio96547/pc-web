@@ -1,0 +1,25 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.9.3' } # AGP 9.5 needs Gradle 9
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug -Pvc=${{ github.run_number }}
+      - name: Name the APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk pc-web-${{ github.run_number }}.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc-web-apk
+          path: pc-web-${{ github.run_number }}.apk

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a desktop monitor on a phone-sized canvas (108dp adaptive icon, content in the middle 66dp) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#D97757"
+        android:pathData="M30,34h48a4,4 0,0 1,4 4v28a4,4 0,0 1,-4 4H30a4,4 0,0 1,-4 -4V38a4,4 0,0 1,4 -4zM31,39v26h46V39z" />
+    <path android:fillColor="#D97757" android:pathData="M49,70h10v5h-10zM42,75h24v4h-24z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M45,57l7,-12h4l-7,12zM56,57l7,-12h4l-7,12z" />
+</vector>
