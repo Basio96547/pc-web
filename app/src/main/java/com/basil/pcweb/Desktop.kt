@@ -68,9 +68,13 @@ class Desktop(private val a: MainActivity) {
             val meta = mobileMeta
             if (meta != null && WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) {
                 try {
-                    WebSettingsCompat.setUserAgentMetadata(s, if (!desk) meta else
-                        UserAgentMetadata.Builder(meta).setMobile(false).setPlatform(platform)
-                            .setPlatformVersion(if (a.prefs.windowsId) "15.0.0" else "").setModel("").build())
+                    // WebView announces itself as the brand "Android WebView" (Google sign-in refuses it): say Google Chrome
+                    val major = Regex("Chrome/(\\d+)").find(mobile)?.groupValues?.get(1) ?: "131"
+                    fun brand(n: String, v: String) = UserAgentMetadata.BrandVersion.Builder().setBrand(n).setMajorVersion(v).setFullVersion("$v.0.0.0").build()
+                    val brands = listOf(brand("Not.A/Brand", "99"), brand("Chromium", major), brand("Google Chrome", major))
+                    val b = UserAgentMetadata.Builder(meta).setBrandVersionList(brands).setFullVersion("$major.0.0.0")
+                    WebSettingsCompat.setUserAgentMetadata(s, if (!desk) b.build() else
+                        b.setMobile(false).setPlatform(platform).setPlatformVersion(if (a.prefs.windowsId) "15.0.0" else "").setModel("").build())
                 } catch (e: Exception) { }
             }
         }

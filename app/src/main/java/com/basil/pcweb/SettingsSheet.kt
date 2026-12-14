@@ -22,6 +22,17 @@ class SettingsSheet(private val a: MainActivity) {
             a.web.url?.let { Bridge(a).copy(it) }; dialog.dismiss()
         })
 
+        col.addView(action("فتح الصفحة في كروم") {
+            val u = a.web.url
+            if (u != null) {
+                val i = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u)).setPackage("com.android.chrome")
+                try { a.startActivity(i) } catch (e: Exception) {
+                    try { a.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))) } catch (e2: Exception) { }
+                }
+            }
+            dialog.dismiss()
+        })
+
         col.addView(header("وضع الكمبيوتر"))
         col.addView(switch("وضع سطح المكتب", "الموقع يرى كروم على ويندوز بعرض شاشة كمبيوتر", p.desktop) { p.desktop = it; needsReload = true })
         col.addView(switch("محاكاة الماوس الكاملة", "قوائم التمرير (hover) وواجهة الماوس بدل واجهة اللمس", p.pcEmulation) { p.pcEmulation = it; needsReload = true })

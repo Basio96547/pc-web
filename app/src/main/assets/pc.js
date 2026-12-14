@@ -13,6 +13,8 @@
   if (location.hostname === 'challenges.cloudflare.com') return;
   var isTop = false;
   try { isTop = window.top === window; } catch (e) { }
+  // Chrome has window.chrome, an embedded WebView does not (sign-in pages look for it)
+  try { if (!window.chrome) { window.chrome = { app: { isInstalled: false }, runtime: {}, loadTimes: function () { return {}; }, csi: function () { return {}; } }; } } catch (e) { }
   var N = window.PCNative; // Java bridge (MainActivity.Bridge), present in every frame
 
   // functions we replace print as "[native code]" like the originals
