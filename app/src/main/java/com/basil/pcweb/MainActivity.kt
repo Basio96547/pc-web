@@ -65,6 +65,15 @@ class MainActivity : Activity() {
     private var customView: View? = null
     private var customCallback: WebChromeClient.CustomViewCallback? = null
 
+    /** the last failed requests and page errors, shown from the menu (⋮ > سجل الأخطاء) so problems can be copied and sent */
+    val errors = java.util.ArrayDeque<String>()
+    fun logError(line: String) {
+        synchronized(errors) {
+            errors.addLast(java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date()) + " " + line.take(300))
+            while (errors.size > 60) errors.removeFirst()
+        }
+    }
+
     internal fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -195,6 +204,8 @@ class MainActivity : Activity() {
 
         /** Cloudflare answers its check page with "cf-mitigated: challenge": reload it without our page scripts. */
         override fun onReceivedHttpError(view: WebView, req: WebResourceRequest, resp: android.webkit.WebResourceResponse) {
+            val cf = resp.responseHeaders?.entries?.firstOrNull { it.key.equals("cf-mitigated", true) }?.value
+            logError("HTTP ${resp.statusCode} ${req.method} ${req.url.host}${req.url.path}${if (cf != null) " cf-mitigated=$cf" else ""}${if (req.isForMainFrame) " [page]" else ""}")
             if (!req.isForMainFrame || view !== web) return
             val h = resp.responseHeaders?.entries?.firstOrNull { it.key.equals("cf-mitigated", true) }?.value
             if (h?.contains("challenge", true) == true && !desktop.safe) {
@@ -217,6 +228,10 @@ class MainActivity : Activity() {
                 if (!address.hasFocus()) address.setText(url)
                 if (url.startsWith("http")) prefs.lastUrl = url
             }
+        }
+
+        override fun onReceivedError(view: WebView, req: WebResourceRequest, err: android.webkit.WebResourceError) {
+            logError("ERR ${err.errorCode} ${err.description} ${req.url.host}${req.url.path}${if (req.isForMainFrame) " [page]" else ""}")
         }
 
         override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
@@ -243,6 +258,11 @@ class MainActivity : Activity() {
             }
             return try { startActivityForResult(Intent.createChooser(i, null), FILE_REQ); true }
             catch (e: ActivityNotFoundException) { fileCallback = null; false }
+        }
+
+        override fun onConsoleMessage(m: android.webkit.ConsoleMessage): Boolean {
+            if (m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) logError("JS ${m.message()} (${m.sourceId().substringAfterLast('/')}:${m.lineNumber()})")
+            return true
         }
 
         override fun onPermissionRequest(req: PermissionRequest) { runOnUiThread { askPermission(req) } }

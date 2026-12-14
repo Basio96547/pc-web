@@ -60,6 +60,11 @@ class SettingsSheet(private val a: MainActivity) {
         })
 
         col.addView(header("البيانات"))
+        col.addView(action("سجل الأخطاء (للتشخيص)") {
+            val text = synchronized(a.errors) { a.errors.joinToString("\n") }.ifEmpty { "لا أخطاء" } +
+                "\n\nUA: " + a.web.settings.userAgentString + "\nصفحة: " + a.web.url + "\nحماية Cloudflare: " + a.desktop.safe
+            AlertDialog.Builder(a).setMessage(text).setPositiveButton("نسخ") { _, _ -> Bridge(a).copy(text) }.setNegativeButton("إغلاق", null).show()
+        })
         col.addView(action("مسح بيانات التصفح (يخرجك من الحسابات)") {
             AlertDialog.Builder(a).setMessage("مسح الكوكيز والتخزين وسجل الصفحات؟ ستحتاج لتسجيل الدخول مجدداً.")
                 .setPositiveButton("مسح") { _, _ -> dialog.dismiss(); a.clearData() }
